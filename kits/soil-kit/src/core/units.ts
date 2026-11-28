@@ -84,25 +84,50 @@ export const QUANTITIES: Readonly<Record<string, QuantitySpec>> = {
   ...LIGHT,
 };
 
-const DISPLAY: Readonly<Record<string, (value: number) => string>> = {
-  '/': (value) => `${(value * 100).toFixed(1)} %`,
-  Cel: (value) => `${value.toFixed(1)} °C`,
-  'S/m': (value) => `${value.toFixed(3)} S/m`,
-  Pa: (value) => `${(value / 1000).toFixed(1)} kPa`,
-  '%RH': (value) => `${value.toFixed(1)} %RH`,
-  l: (value) => `${(value * 1000).toFixed(0)} ml`,
-  '1/s': (value) => `${value.toFixed(0)} /s`,
+/** How a SenML unit is shown: scaled, in its display unit, to some digits. */
+interface Display {
+  readonly factor: number;
+  readonly unit: string;
+  readonly digits: number;
+}
+
+const DISPLAY: Readonly<Record<string, Display>> = {
+  '/': { factor: 100, unit: '%', digits: 1 },
+  Cel: { factor: 1, unit: '°C', digits: 1 },
+  'S/m': { factor: 1, unit: 'S/m', digits: 3 },
+  Pa: { factor: 1 / 1000, unit: 'kPa', digits: 1 },
+  '%RH': { factor: 1, unit: '%RH', digits: 1 },
+  l: { factor: 1000, unit: 'ml', digits: 0 },
+  '1/s': { factor: 1, unit: 'photons/s', digits: 0 },
 };
 
 /** The SenML unit of a quantity, or `undefined` for one the kit does not know. */
 export const unitOf = (quantity: string): string | undefined =>
   QUANTITIES[quantity]?.unit;
 
+/** A value in the display unit of `unit`, as a number for a chart's scale. */
+export const toDisplay = (value: number, unit?: string): number =>
+  value * (unit === undefined ? 1 : (DISPLAY[unit]?.factor ?? 1));
+
+/** A reading split into the number and the unit it is shown in. */
+export interface Shown {
+  readonly number: string;
+  readonly unit: string;
+}
+
+/** A reading as the number and unit a card shows, or `undefined` without one. */
+export function displayOf(value: unknown, unit?: string): Shown | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  const display = unit === undefined ? undefined : DISPLAY[unit];
+  if (!display) return { number: String(value), unit: unit ?? '' };
+  const number = (value * display.factor).toFixed(display.digits);
+  return { number, unit: display.unit };
+}
+
 /** A reading in its display unit, such as `23.4 %` for a ratio of 0.234. */
 export function formatReading(value: unknown, unit?: string): string {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return 'no reading';
-  const display = unit === undefined ? undefined : DISPLAY[unit];
-  return display ? display(value) : `${value} ${unit ?? ''}`.trim();
+  const shown = displayOf(value, unit);
+  return shown ? `${shown.number} ${shown.unit}`.trim() : 'no reading';
 }
 
 /** `2026-10-15 13:45 UTC`, the minute of a time in milliseconds. */

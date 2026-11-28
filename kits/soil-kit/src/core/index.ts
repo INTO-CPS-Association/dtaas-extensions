@@ -32,11 +32,25 @@ export {
   validFeature,
   type SoilSignal,
 } from './site';
+export {
+  formatAge,
+  isQuiet,
+  pointsOf,
+  QUIET_INTERVALS,
+  summarise,
+  typicalInterval,
+  wavelengthOf,
+  type Point,
+  type Summary,
+} from './series';
 export { parseSoilTopic, TOPIC_LEVEL, type SoilTopic } from './topic';
 export {
   formatReading,
   formatTime,
+  displayOf,
   QUANTITIES,
+  toDisplay,
   unitOf,
   type QuantitySpec,
+  type Shown,
 } from './units';

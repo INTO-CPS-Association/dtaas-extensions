@@ -1,150 +1,144 @@
-import {
-  useHost,
-  type Channel,
-  type HostServices,
-} from '@into-cps-association/dtaas-extensions';
-import {
-  formatDepth,
-  formatReading,
-  formatTime,
-  MEASURED,
-  QUANTITIES,
-  unitOf,
-  withChannel,
-  type SoilSensor,
-  type SoilSignal,
-} from '../../core';
-import ReadingTable, { type ReadingRow } from '../../react/ReadingTable';
+import { useState } from 'react';
+import { useHost } from '@into-cps-association/dtaas-extensions';
+import Chip from '@mui/material/Chip';
+import Stack from '@mui/material/Stack';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
+import CloudOffOutlinedIcon from '@mui/icons-material/CloudOffOutlined';
+import SyncIcon from '@mui/icons-material/Sync';
 import configSchema from '../config';
-import useReadings, { type ReadingSource } from './useReadings';
+import AllReadings from './AllReadings';
+import {
+  contentsOf,
+  profileNames,
+  sourcesOf,
+  statusOf,
+  type ReadingSource,
+} from './contents';
+import { ProfileSection, SiteSection } from './Sections';
+import type { View } from './SignalCards';
+import useReadings from './useReadings';
+import useSeries from './useSeries';
 import useSoilTwin, { type SoilTwin } from './useSoilTwin';
 
-type Groups<T> = ReadonlyMap<string, T[]>;
+const HOUR_MS = 60 * 60 * 1000;
 
-/** The parts of a ready twin the page lists. */
-interface Contents {
-  readonly profiles: Groups<SoilSensor>;
-  readonly events: Groups<SoilSignal>;
-  readonly sites: Groups<SoilSignal>;
-  readonly channelOf: (signalPath: string) => Channel;
+/** The windows a person can choose, in hours. The first one is the default. */
+const WINDOWS_H = [24, 6, 1] as const;
+
+/** The state of the transports, in words and with an icon, not colour alone. */
+const CONNECTION = {
+  live: { label: 'Live', color: 'success', icon: <CheckCircleOutlinedIcon /> },
+  connecting: { label: 'Connecting', color: 'default', icon: <SyncIcon /> },
+  down: {
+    label: 'No connection',
+    color: 'error',
+    icon: <CloudOffOutlinedIcon />,
+  },
+} as const;
+
+interface ToolbarProps {
+  readonly sources: readonly ReadingSource[];
+  readonly hours: number;
+  readonly onHours: (hours: number) => void;
 }
 
-/** The host, the twin and the playhead a table row is read at. */
-interface Moment {
-  readonly host: HostServices;
-  readonly contents: Contents;
-  readonly t: number;
-}
-
-type Signal = Pick<SoilSignal, 'signalPath' | 'quantity' | 'deviceId'>;
-
-const EVENT = 'Event';
-
-const EMPTY: Contents = {
-  profiles: new Map(),
-  events: new Map(),
-  sites: new Map(),
-  // The channel of each signal is `measured` until the twin is read.
-  channelOf: () => MEASURED,
-};
-
-const contentsOf = (twin: SoilTwin): Contents =>
-  twin.status === 'ready' ? twin : EMPTY;
-
-/** Every profile with a sensor or an event, by name in order. */
-const profileNames = ({ profiles, events }: Contents) =>
-  [...new Set([...profiles.keys(), ...events.keys()])].sort((a, b) =>
-    a.localeCompare(b),
+/** The connection state of the twin's signals. */
+function Connection({ sources }: Pick<ToolbarProps, 'sources'>) {
+  const host = useHost();
+  const paths = sources.map((source) => source.signalPath);
+  const { label, color, icon } = CONNECTION[host.signals.connection.use(paths)];
+  return (
+    <Chip
+      label={label}
+      color={color}
+      icon={icon}
+      variant="outlined"
+      size="small"
+    />
   );
-
-/** What the page says instead of the tables, when there are none. */
-function statusOf(twin: SoilTwin): string | undefined {
-  if (twin.status === 'loading') return 'Reading the soil twin.';
-  if (twin.status === 'missing') {
-    return `No visualisation.json in ${twin.path}.`;
-  }
-  if (twin.status === 'failed') return twin.message;
-  const anchored = twin.profiles.size + twin.events.size + twin.sites.size;
-  return anchored === 0 ? `${twin.name} has no soil anchors.` : undefined;
 }
 
-/** Every signal of the twin, on the channel its transport declares. */
-const sourcesOf = (contents: Contents): ReadingSource[] =>
-  [contents.profiles, contents.events, contents.sites]
-    .flatMap((groups) => [...groups.values()].flat())
-    .map(({ signalPath }) => ({
-      signalPath,
-      channel: contents.channelOf(signalPath),
-    }));
+/** The choice of time window, in hours. */
+const WindowChoice = ({ hours, onHours }: Omit<ToolbarProps, 'sources'>) => (
+  <ToggleButtonGroup
+    exclusive
+    size="small"
+    value={hours}
+    aria-label="Time window"
+    onChange={(_event, next: number | null) => next !== null && onHours(next)}
+  >
+    {WINDOWS_H.map((h) => (
+      <ToggleButton key={h} value={h} aria-label={`Last ${h} h`}>
+        {h} h
+      </ToggleButton>
+    ))}
+  </ToggleButtonGroup>
+);
 
-/** A reading at the playhead, with the time of an event and its channel. */
-function readingOf(
-  { host, contents, t }: Moment,
-  signal: Signal,
-  event: boolean,
-) {
-  const channel = contents.channelOf(signal.signalPath);
-  const sampled = host.signals.valueAt(signal.signalPath, channel, t);
-  if (sampled === undefined) return formatReading(undefined);
-  const value = formatReading(sampled.value, unitOf(signal.quantity));
-  const reading = event ? `${value} at ${formatTime(sampled.ts)}` : value;
-  return withChannel(reading, channel);
+/** The connection of the twin's signals and the choice of time window. */
+const Toolbar = ({ sources, hours, onHours }: ToolbarProps) => (
+  <Stack
+    direction="row"
+    spacing={2}
+    sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}
+  >
+    <Connection sources={sources} />
+    <WindowChoice hours={hours} onHours={onHours} />
+  </Stack>
+);
+
+/** The page's description: what the twin is, once it is read. */
+const descriptionOf = (twin: SoilTwin) =>
+  twin.status === 'ready'
+    ? `${twin.name}: the latest readings of each soil profile and of the site around it`
+    : 'The profiles and sites of the soil twin';
+
+/** The twin, its signals and their readings in the chosen window. */
+function useSoilView(hours: number) {
+  const host = useHost();
+  const state = useSoilTwin(host, host.config(configSchema).twin);
+  const contents = contentsOf(state);
+  const sources = sourcesOf(contents);
+  const windowMs = hours * HOUR_MS;
+  const version = useReadings(host, sources, windowMs);
+  const series = useSeries(host, sources, windowMs, version);
+  const t = host.signals.playhead.use();
+  const windowLabel = `${hours} h`;
+  const view: View = {
+    host,
+    contents,
+    t,
+    from: t - windowMs,
+    windowLabel,
+    series,
+  };
+  return { state, sources, view };
 }
-
-/** One row of a table: a signal, what it is and its reading. */
-const rowOf = (at: Moment, signal: Signal, depth?: string): ReadingRow => ({
-  key: signal.signalPath,
-  depth,
-  quantity: QUANTITIES[signal.quantity]?.label ?? signal.quantity,
-  device: signal.deviceId,
-  reading: readingOf(at, signal, depth === EVENT),
-});
-
-/** The rows of a profile: its sensors downwards, then its events. */
-const profileRows = (at: Moment, profile: string): ReadingRow[] => [
-  ...(at.contents.profiles.get(profile) ?? []).map((sensor) =>
-    rowOf(at, sensor, formatDepth(sensor)),
-  ),
-  ...(at.contents.events.get(profile) ?? []).map((event) =>
-    rowOf(at, event, EVENT),
-  ),
-];
-
-/** A table for each profile, then one for each site. */
-const tablesOf = (at: Moment) => [
-  ...profileNames(at.contents).map((profile) => (
-    <ReadingTable
-      key={`profile ${profile}`}
-      title={`Profile ${profile}`}
-      rows={profileRows(at, profile)}
-    />
-  )),
-  ...[...at.contents.sites].map(([site, signals]) => (
-    <ReadingTable
-      key={`site ${site}`}
-      title={`Site ${site}`}
-      rows={signals.map((signal) => rowOf(at, signal))}
-    />
-  )),
-];
 
 /**
- * Lists the profiles and the sites of the soil twin, with the reading of
- * each signal at the playhead.
+ * The soil twin at the playhead: a card for each sensor with its latest
+ * reading and a chart of the chosen window, the waterings marked on the
+ * charts of their profile, the light of the site as a spectrum, and every
+ * reading in tables below.
  */
 function SoilPage() {
-  const host = useHost();
-  const { Page } = host.ui;
-  const { twin } = host.config(configSchema);
-  const state = useSoilTwin(host, twin);
-  const contents = contentsOf(state);
-  useReadings(host, sourcesOf(contents));
-  const t = host.signals.playhead.use();
+  const { Page } = useHost().ui;
+  const [hours, setHours] = useState<number>(WINDOWS_H[0]);
+  const { state, sources, view } = useSoilView(hours);
   const status = statusOf(state);
   return (
-    <Page title="Soil" description="The profiles and sites of the soil twin">
+    <Page title="Soil" description={descriptionOf(state)}>
+      <Toolbar sources={sources} hours={hours} onHours={setHours} />
       {status && <p role="status">{status}</p>}
-      {tablesOf({ host, contents, t })}
+      {profileNames(view.contents).map((profile) => (
+        <ProfileSection key={profile} view={view} profile={profile} />
+      ))}
+      {[...view.contents.sites.keys()].map((site) => (
+        <SiteSection key={site} view={view} site={site} />
+      ))}
+      {!status && <AllReadings view={view} />}
     </Page>
   );
 }

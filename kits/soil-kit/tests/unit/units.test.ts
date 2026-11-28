@@ -21,7 +21,7 @@ describe('soil units', () => {
     [-33_000, 'Pa', '-33.0 kPa'],
     [44.36, '%RH', '44.4 %RH'],
     [0.05, 'l', '50 ml'],
-    [7229.86, '1/s', '7230 /s'],
+    [7229.86, '1/s', '7230 photons/s'],
     [3, 'm/s', '3 m/s'],
     [3, undefined, '3'],
   ])('shows %p in %p as %p', (value, unit, shown) => {
