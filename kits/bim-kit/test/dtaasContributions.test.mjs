@@ -1,6 +1,6 @@
 /**
  * Tests for what the DTaaS extension contributes to the client's common
- * visualisation core, each checked against the SDK's own schemas and helpers:
+ * visualisation core, each checked against the dtaas-extensions schemas and helpers:
  * the configuration, the encoding presets and the IFC to GLB converter.
  *
  * The converter runs for real on a fixture from the top of the repository,
@@ -66,7 +66,7 @@ test('a staleness limit of zero, below zero or not a number is refused', () => {
   }
 });
 
-test('every preset satisfies the SDK encoding preset schema', () => {
+test('every preset satisfies the dtaas-extensions encoding preset schema', () => {
   for (const preset of presets) {
     assert.equal(encodingPresetSchema.safeParse(preset).success, true, preset.id);
   }

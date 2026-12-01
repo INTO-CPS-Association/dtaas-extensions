@@ -8,8 +8,8 @@
  * and edited on its own terms upstream.
  *
  * It sits in the DTaaS entry point and not in `./schema`, because the asset
- * type comes from the SDK, and a consumer of `./schema` outside DTaaS should
- * not need the SDK's types to compile.
+ * type comes from dtaas-extensions, and a consumer of `./schema` outside DTaaS should
+ * not need the dtaas-extensions types to compile.
  */
 
 import type { VisualisationAsset } from '@into-cps-association/dtaas-extensions';
@@ -122,7 +122,7 @@ function encodingsFor(anchored: Anchored[]): VisualisationAsset['encodings'] {
 }
 
 /**
- * Turn a validated manifest into a `visualisation.json` asset for the SDK.
+ * Turn a validated manifest into a `visualisation.json` asset for dtaas-extensions.
  *
  * A binding with no GlobalId or no live topic cannot anchor a marker on the
  * building substrate, so it comes back in `skipped` instead of vanishing:

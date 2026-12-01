@@ -29,7 +29,7 @@ import scopes from './scopes.js';
 
 const BuildingsPage = lazy(() => import('./pages/BuildingsPage.js'));
 
-// The SDK lists no building substrate of its own, since drawing a building is
+// dtaas-extensions lists no building substrate of its own, since drawing a building is
 // building code, so this kit contributes it. It loads only when a
 // visualisation draws a building.
 export const AEC_SUBSTRATE: LazySubstrateAdapterSpec = {

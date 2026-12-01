@@ -1,7 +1,7 @@
 /**
  * The drawing primitives of the `soil-profile` substrate, in plain SVG. Text
  * and axes take `currentColor`, so they follow the colour of the host's page
- * in its light and dark themes. Only the data take the colours of the SDK's
+ * in its light and dark themes. Only the data take the colours of the dtaas-extensions
  * schemes. No text is drawn on them.
  */
 

@@ -1,7 +1,7 @@
 /**
  * Tests for manifestToVisualisation: a binding manifest turned into the
  * `visualisation.json` asset the DTaaS client reads, checked against the
- * SDK's own asset schema and saved and loaded back through a fake host.
+ * dtaas-extensions asset schema and saved and loaded back through a fake host.
  */
 
 import { test } from 'node:test';
@@ -58,7 +58,7 @@ function manifest() {
   return result.manifest;
 }
 
-test('the asset satisfies the SDK schema and draws the converted geometry', () => {
+test('the asset satisfies the dtaas-extensions schema and draws the converted geometry', () => {
   const { asset } = manifestToVisualisation(manifest(), OPTIONS);
   assert.equal(parseVisualisationAsset(asset).success, true);
   assert.deepEqual(asset.substrates.building, { adapter: 'aec', source: 'substation.glb' });

@@ -1,6 +1,6 @@
 // Lint rules for the kit, the same set as bim-kit's: the recommended
 // JavaScript and TypeScript rules, the classic React hooks rules, the rules
-// the SDK asks of every kit, and Prettier's own config last so that no style
+// dtaas-extensions asks of every kit, and Prettier's own config last so that no style
 // rule fights the formatter.
 import js from '@eslint/js';
 import tsParser from '@typescript-eslint/parser';
@@ -54,7 +54,7 @@ export default [
       'max-lines': ['error', { max: 250 }],
     },
   },
-  // The kit obeys the import boundaries the SDK asks of every kit.
+  // The kit obeys the import boundaries dtaas-extensions asks of every kit.
   ...dtaasKitConfig.map((config) => ({
     ...config,
     files: ['src/**/*.{ts,tsx}'],

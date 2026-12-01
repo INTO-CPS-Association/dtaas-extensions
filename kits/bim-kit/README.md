@@ -13,7 +13,7 @@ the viewer and the transport can each be replaced without touching the others.
 
 This folder holds the source of `@into-cps-association/bim-kit` 0.2.0, the
 package published to npm from the ifc-utils repository, with the changes of its
-next release. Inside this repository it is one of the kits of the SDK. It adds
+next release. Inside this repository it is one of the kits of dtaas-extensions. It adds
 two things to the published package: the `aec` substrate, which draws a building
 in the visualisation core, and the build of a deployed bundle.
 
@@ -195,7 +195,7 @@ It declares:
   through `host.signals`. `REACT_APP_EXT_BIM_STALE_AFTER_S` sets how old a
   reading may be, in seconds, before the page stops counting it as current. Left
   out, it is 30 seconds.
-- The `aec` substrate, for `ifc-guid` anchors, loaded lazily when a visualisation draws a building. The SDK lists no building substrate of its own, so the kit that knows buildings contributes it. It draws the converted model with the same `Viewer` as the Buildings page, puts a marker on every anchored object and colours it from the visualisation's encodings. Its toolbar, floor picker, object panel, legends and list of keys are the components of the Buildings page, drawn in a React root of their own and wrapped in the host's theme, so a building looks and works the same on the page and in a visualisation.
+- The `aec` substrate, for `ifc-guid` anchors, loaded lazily when a visualisation draws a building. dtaas-extensions lists no building substrate of its own, so the kit that knows buildings contributes it. It draws the converted model with the same `Viewer` as the Buildings page, puts a marker on every anchored object and colours it from the visualisation's encodings. Its toolbar, floor picker, object panel, legends and list of keys are the components of the Buildings page, drawn in a React root of their own and wrapped in the host's theme, so a building looks and works the same on the page and in a visualisation.
 - An `ifc-guid` anchor kind, the `bim.ifc-to-glb` converter, the
   `bim.thermal-comfort` and `bim.co2` presets, and the `bim.room` and
   `bim.storey` scopes, which a host's visualisation core can merge with those of
@@ -205,15 +205,15 @@ It declares:
 
 ### The Deployed Bundle
 
-A deployment can load the extension without rebuilding the client. `yarn build:kit` writes one script, `dist/deploy/bim/index.js`, with the Vite settings of the SDK's `./deploy` entry. `DTAAS_KIT_OUT` names another output folder. The bundle takes React, the router, MUI, zod and the SDK from the client and carries everything else, three.js and the inlined `web-ifc` WebAssembly among it, so it is about 6.1 MB. An operator copies it to `extensions/bim/index.js` next to the client's `env.js` and lists it in `REACT_APP_EXTENSIONS_DEPLOYED`.
+A deployment can load the extension without rebuilding the client. `yarn build:kit` writes one script, `dist/deploy/bim/index.js`, with the Vite settings of the dtaas-extensions `./deploy` entry. `DTAAS_KIT_OUT` names another output folder. The bundle takes React, the router, MUI, zod and dtaas-extensions from the client and carries everything else, three.js and the inlined `web-ifc` WebAssembly among it, so it is about 6.1 MB. An operator copies it to `extensions/bim/index.js` next to the client's `env.js` and lists it in `REACT_APP_EXTENSIONS_DEPLOYED`.
 
 The client shares `react-dom/client` with a bundle, and the `aec` substrate starts its React root with that copy. A bundle that carried its own would hold a CommonJS module, which a browser cannot run, so `test/kit/kitBundle.test.ts` checks that the bundle holds no CommonJS `require` and reads `react-dom/client` from the host.
 
 ### Peers
 
-The SDK and `react-router-dom` are optional peers, needed only by a host that
-imports `./dtaas`, which also needs `zod` and React 19 or newer, since the SDK
-requires both. The other entry points work without the SDK and the router, so a
+dtaas-extensions and `react-router-dom` are optional peers, needed only by a host that
+imports `./dtaas`, which also needs `zod` and React 19 or newer, since dtaas-extensions
+requires both. The other entry points work without dtaas-extensions and the router, so a
 host outside DTaaS keeps using `./react` as before.
 
 ## Alerts
@@ -387,7 +387,7 @@ change that drops coverage fails and one that raises it can raise the gate.
 The Node test runner measures the built modules its tests import and leaves out the inlined WebAssembly, the files of the `Viewer` class and `dist/esm/aec/`, which the Jest suite measures from the source. The conformance check loads the `aec` substrate, so the Node suite would count it without testing it. It reports no statement figure. The thresholds are in the `test:node:coverage` script and in `jest.config.json`.
 
 ESLint runs the recommended JavaScript and TypeScript rules, the classic React
-hooks rules and the import boundaries the SDK asks of every kit. The limits of
+hooks rules and the import boundaries dtaas-extensions asks of every kit. The limits of
 25 lines for a function and 250 lines for a file are reported as warnings, since
 part of the code is still above them.
 

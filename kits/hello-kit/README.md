@@ -13,22 +13,22 @@ for a new kit.
 | `src/dtaas/presets/`            | The `hello.warmth` colour-scale preset                                   |
 | `src/dtaas/config.ts`           | Schema for `REACT_APP_EXT_HELLO_GREETING`                                |
 
-The SDK's own test suite exercises the kit in
+The dtaas-extensions test suite exercises the kit in
 [`tests/integration/helloKit.test.tsx`](../../tests/integration/helloKit.test.tsx),
 and
 [`tests/integration/exampleKitsLint.test.ts`](../../tests/integration/exampleKitsLint.test.ts)
-checks its sources against the SDK's lint rules for kits.
+checks its sources against the dtaas-extensions lint rules for kits.
 
 The folder is also a project of its own, with `package.json`,
 `tsconfig.json`, `vite.config.ts`, `jest.config.json` and `tests/`, so it can
 be copied out of this repository as it is. Its sources use relative imports
 only.
 
-| Path               | Role                                                  |
-| ------------------ | ----------------------------------------------------- |
-| `vite.config.ts`   | Builds the deployed bundle with `kitBuildConfig`      |
-| `tests/`           | Checks that the host accepts the kit and mounts pages |
-| `jest.config.json` | Compiles the SDK, which is ESM only, for the tests    |
+| Path               | Role                                                        |
+| ------------------ | ----------------------------------------------------------- |
+| `vite.config.ts`   | Builds the deployed bundle with `kitBuildConfig`            |
+| `tests/`           | Checks that the host accepts the kit and mounts pages       |
+| `jest.config.json` | Compiles dtaas-extensions, which is ESM only, for the tests |
 
 ## Start a New Kit From This One
 

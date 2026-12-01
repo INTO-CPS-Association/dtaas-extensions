@@ -12,7 +12,7 @@ export interface QuantitySpec {
   readonly label: string;
   /** The SenML unit the reading travels in. */
   readonly unit: string;
-  /** A colour scheme of the SDK, from low to high. */
+  /** A colour scheme of dtaas-extensions, from low to high. */
   readonly scheme: string;
   /** The range the colour scale spans, in the SenML unit. */
   readonly domain: readonly [number, number];

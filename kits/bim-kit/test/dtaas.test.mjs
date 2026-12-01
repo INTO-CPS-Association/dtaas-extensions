@@ -1,7 +1,7 @@
 /**
  * Tests for the DTaaS extension entry point, `./dtaas`.
  *
- * The SDK's own harness is the main check: it validates the declaration,
+ * The dtaas-extensions harness is the main check: it validates the declaration,
  * the presets, `setup()`, mounts every page against a fake host and fails if
  * the kit opens a socket. The rest checks what the harness cannot know about
  * buildings: which twins are claimed, which anchors are valid, how elements
@@ -26,7 +26,7 @@ const PACKAGE = JSON.parse(readFileSync(new URL('../package.json', import.meta.u
 const GLOBAL_ID = '0_sgz7bzz4Jh2ckU1ehFe$';
 const HOUSE = { name: 'house', ifcPath: 'common/models/house.ifc' };
 
-test('the extension passes the SDK static validation', () => {
+test('the extension passes the dtaas-extensions static validation', () => {
   assert.deepEqual(validateExtension(extension), { valid: true, errors: [] });
 });
 

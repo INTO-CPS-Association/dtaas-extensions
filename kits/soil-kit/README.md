@@ -17,7 +17,7 @@ python3 -I -m unittest discover -s tools   # the replay tool, no dependency need
 yarn build:kit   # writes dist/deploy/soil/index.js
 ```
 
-`tests/integration/kitBundle.test.ts` builds the deployed bundle, runs it with the client's shared modules and passes it through the conformance check. The lint settings include the SDK's rules for kits.
+`tests/integration/kitBundle.test.ts` builds the deployed bundle, runs it with the client's shared modules and passes it through the conformance check. The lint settings include the dtaas-extensions rules for kits.
 
 Its sources and tests use relative imports only, so the folder can be copied out of this repository. A copy deletes the `contract` script and installs `@into-cps-association/dtaas-extensions` 0.2.0 from npm, whose `./deploy` entry builds the deployed bundle.
 
@@ -114,7 +114,7 @@ With `--clock now` the values stay as measured and only their times move, so the
 - The `soil-depth` anchor kind. Its reference is a profile and a depth range in metres, such as `Monstera/0.00-0.10`, with the lower depth below the upper one. The profile must be the `area` level of the anchor's topic.
 - The `soil-event` anchor kind. Its reference is a profile, the `area` level of the topic, such as `Monstera` for a watering.
 - The `soil-site` anchor kind. Its reference is a site, the `building` level of the topic, such as `Greenhouse` for the air temperature.
-- The `soil-profile` substrate. Each pane draws one quantity, the one its descriptor names in `options.quantity` or else the quantity of its first anchor. It shows the latest value at each depth at the playhead and a time by depth heatmap of the window before the playhead (`options.windowHours`, 24 by default), in stretches of a 48th of the window. It reads the channel `options.channel` names (`measured` by default) and names any other channel in its caption, so simulated data never reads as measured. It draws `soil-depth` anchors only. Values come from `HostServices.signals` only. Text takes the page's own colour, so it reads in light and dark. Only the data take the colours of the SDK's schemes.
+- The `soil-profile` substrate. Each pane draws one quantity, the one its descriptor names in `options.quantity` or else the quantity of its first anchor. It shows the latest value at each depth at the playhead and a time by depth heatmap of the window before the playhead (`options.windowHours`, 24 by default), in stretches of a 48th of the window. It reads the channel `options.channel` names (`measured` by default) and names any other channel in its caption, so simulated data never reads as measured. It draws `soil-depth` anchors only. Values come from `HostServices.signals` only. Text takes the page's own colour, so it reads in light and dark. Only the data take the colours of the dtaas-extensions schemes.
 - The presets `soil.moisture` and `soil.temperature`, colour scales over the kit's range of each quantity.
 - The page `/soil`, which lists the profiles and the sites of the twin named by `REACT_APP_EXT_SOIL_TWIN`. A profile shows the latest reading of each sensor downwards and the latest of each event with its time, such as `50 ml at 2026-10-15 12:00 UTC`. A site shows the latest of each of its readings. It reads them from the anchors of the twin's `visualisation.json` and each signal on the `channel` of the MQTT transport that lists it, `measured` when the transport names none. A reading on any other channel carries its channel, as in `23.4 % (simulated)`.
 

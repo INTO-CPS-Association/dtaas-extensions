@@ -1,6 +1,6 @@
-// Lint rules for the bim-kit. The set is smaller than the SDK root's: the
+// Lint rules for the bim-kit. The set is smaller than the dtaas-extensions root's: the
 // recommended JavaScript and TypeScript rules, the classic React hooks rules,
-// the rules the SDK asks of every kit, and Prettier's own config last so that
+// the rules dtaas-extensions asks of every kit, and Prettier's own config last so that
 // no style rule fights the formatter. airbnb-base is left out on purpose, because the bim-kit
 // was written without it and its style rules would rewrite most of the code.
 import js from '@eslint/js';
@@ -61,7 +61,7 @@ export default [
       'max-lines': ['warn', { max: 250 }],
     },
   },
-  // The bim-kit obeys the same import boundaries the SDK asks of every kit.
+  // The bim-kit obeys the same import boundaries dtaas-extensions asks of every kit.
   ...dtaasKitConfig.map((config) => ({ ...config, files: ['src/**/*.{ts,tsx}'] })),
   prettier,
 ];

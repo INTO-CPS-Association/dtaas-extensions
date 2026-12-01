@@ -1,4 +1,4 @@
-// Packs the built bim-kit and the SDK root (its peer) to temporary tarballs,
+// Packs the built bim-kit and the dtaas-extensions root (its peer) to temporary tarballs,
 // checks the bim-kit tarball's contents, installs both with the peers in a
 // clean project, then imports every subpath. Before packing, it checks that
 // the built modules import only what the package declares, so a library the
@@ -112,8 +112,8 @@ const checkDist = (bimRoot) => {
 };
 
 // Each subpath's most telling export, plus the dtaas extension validated
-// through the real SDK instead of a hand-rolled shape check.
-const importScript = (bimName, sdkName) => `
+// through the real dtaas-extensions instead of a hand-rolled shape check.
+const importScript = (bimName, extensionsName) => `
 import assert from 'node:assert/strict';
 const core = await import('${bimName}');
 assert.equal(core.normaliseLibraryPath('a/../b'), null);
@@ -129,8 +129,8 @@ const canvas = await import('${bimName}/react/canvas');
 assert.equal(typeof canvas.default, 'function');
 const dtaas = await import('${bimName}/dtaas');
 assert.equal(dtaas.extension.id, 'bim');
-const sdk = await import('${sdkName}');
-assert.equal(sdk.validateExtension(dtaas.extension).valid, true);
+const extensions = await import('${extensionsName}');
+assert.equal(extensions.validateExtension(dtaas.extension).valid, true);
 `;
 
 const packTo = (sourceDirectory, directory, name) => {
@@ -139,13 +139,13 @@ const packTo = (sourceDirectory, directory, name) => {
   return archive;
 };
 
-const installEverything = (directory, bimArchive, sdkArchive) => {
+const installEverything = (directory, bimArchive, extensionsArchive) => {
   yarn(['init', '-y'], directory);
-  yarn([...ADD, `file:${bimArchive}`, `file:${sdkArchive}`, ...PEERS], directory);
+  yarn([...ADD, `file:${bimArchive}`, `file:${extensionsArchive}`, ...PEERS], directory);
 };
 
-const importEverything = (directory, bimRoot, sdkRoot) => {
-  const script = importScript(manifestOf(bimRoot).name, manifestOf(sdkRoot).name);
+const importEverything = (directory, bimRoot, extensionsRoot) => {
+  const script = importScript(manifestOf(bimRoot).name, manifestOf(extensionsRoot).name);
   execFileSync(process.execPath, ['--input-type=module', '--eval', script], {
     cwd: directory,
     stdio: 'inherit',
@@ -153,18 +153,18 @@ const importEverything = (directory, bimRoot, sdkRoot) => {
 };
 
 const runSmokeTest = () => {
-  // The bim-kit folder and the SDK root, from this file and not from the
+  // The bim-kit folder and the dtaas-extensions root, from this file and not from the
   // current directory.
   const bimRoot = resolve(import.meta.dirname, '..', '..');
-  const sdkRoot = resolve(bimRoot, '..', '..');
+  const extensionsRoot = resolve(bimRoot, '..', '..');
   const directory = mkdtempSync(join(tmpdir(), 'bim-kit-smoke-'));
   try {
     checkDist(bimRoot);
     const bimArchive = packTo(bimRoot, directory, 'bim');
     checkTarball(bimArchive);
-    const sdkArchive = packTo(sdkRoot, directory, 'sdk');
-    installEverything(directory, bimArchive, sdkArchive);
-    importEverything(directory, bimRoot, sdkRoot);
+    const extensionsArchive = packTo(extensionsRoot, directory, 'dtaas-extensions');
+    installEverything(directory, bimArchive, extensionsArchive);
+    importEverything(directory, bimRoot, extensionsRoot);
     process.stdout.write('Package smoke test passed\n');
   } finally {
     rmSync(directory, { recursive: true, force: true });

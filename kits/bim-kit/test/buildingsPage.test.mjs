@@ -1,5 +1,5 @@
 /**
- * Tests for the Buildings page as DTaaS mounts it, under the SDK's fake host.
+ * Tests for the Buildings page as DTaaS mounts it, under the dtaas-extensions fake host.
  *
  * The page is the wiring between the host and BuildingModels, so these check
  * the wiring: the folder comes from the URL or the configuration and never
