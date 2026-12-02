@@ -234,7 +234,7 @@ Four package roles:
 
 | Role | Package | Owner / repo | Ships runtime code? |
 | --- | --- | --- | --- |
-| Contract | `@into-cps-association/dtaas-extensions` | DTaaS monorepo, `client/sdk/` (published) | Types, a few tiny helpers, a test harness. No React components. |
+| Contract | `@into-cps-association/dtaas-extensions` | DTaaS monorepo, `client/dtaas-extensions/` (published) | Types, a few tiny helpers, a test harness. No React components. |
 | Common core | `@into-cps-association/dtaas-visualisation` | DTaaS monorepo, `client/viz/` (published) | Yes: transport, store, anchors, encodings, standard substrates, viewer components. Reusable by other web-based DT platforms, which is the stated goal of the companion report. |
 | Host | `@into-cps-association/dtaas-web` | DTaaS monorepo, `client/` | Yes |
 | Extension | `@into-cps-association/<domain>-kit` | One repo per domain (e.g. `ifc-utils` for `bim-kit`) | Yes, lazily loaded by the host |
@@ -680,7 +680,7 @@ on a photograph, arrives before any renderer is migrated.
 
 | # | Increment | Repo | Report phase | Reviewable proof |
 | --- | --- | --- | --- | --- |
-| 1 | Create `client/sdk/` with the §6 types, `useHost`, `fakeHostServices()`. Publish `dtaas-sdk@1.0.0-alpha.1`. | DTaaS | — | build + typecheck |
+| 1 | Create `client/dtaas-extensions/` with the §6 types, `useHost`, `fakeHostServices()`. Publish `dtaas-sdk@1.0.0-alpha.1`. | DTaaS | — | build + typecheck |
 | 2 | Extract `contentsClient.ts` from `persistGeometry.ts`; add `gitClient.ts` over the existing gitbeaker use. | DTaaS | — | existing 36 unit tests pass |
 | 3 | **Create `client/viz/` with layers 1–4 and no substrate**: `SignalSample`; a transport against the platform's signals gateway, which serves RabbitMQ topics and InfluxDB `range()` from the server; file replay; hot/cold store; playhead; anchor schema; encoding vocabulary; `visualisation.json` schema. | DTaaS | **0** | fixture-replay test emits correct encodings with no canvas |
 | 4 | `HostProvider` implementing all of `HostServices`, instantiating the core from `env.js`. `createExtensionHost` + `ext.slice` + `extensions.ts = []`. `client-no-ext` CI job. | DTaaS | 0 | registry unit tests; CI green with `[]` |
@@ -705,8 +705,8 @@ kit that ships no renderer, which is the sign goal 9 is met.
 
 ## 13. Open questions
 
-1. **Workspace layout.** `client/`, `client/sdk/` and `client/viz/` as a
-   three-package yarn workspace is the smallest change and keeps the three
+1. **Workspace layout.** `client/`, `client/dtaas-extensions/` and `client/viz/`
+   as a three-package yarn workspace is the smallest change and keeps the three
    versions in lock-step. Recommend it.
 2. **Per-DT domain detection.** `DigitalTwinTab.applies(dt)` and
    `DomainContribution.detect(dt)` need to know a DT's domain. Simplest: a
