@@ -85,7 +85,7 @@ const deploy = await import('${name}/deploy');
 assert.equal(deploy.kitBuildConfig({ id: 'smoke', entry: 'x.ts' }).lib.fileName(), 'index.js');
 `;
 
-// The @ts-expect-error lines fail if the SDK's types silently degrade to any.
+// The @ts-expect-error lines fail if the types of dtaas-extensions silently degrade to any.
 const consumerSource = (name) => `
 import { defineExtension, type DtaasExtension, type HostServices } from '${name}';
 import { encodingSchema } from '${name}/schema';

@@ -179,7 +179,7 @@ export default [
       ],
     },
   },
-  // The fixture kit of the tests obeys the rules the SDK asks of every kit.
+  // The fixture kit of the tests obeys the rules dtaas-extensions asks of every kit.
   ...dtaasKitConfig.map((config) => ({
     ...config,
     files: ['tests/fixtures/kit/**/*.ts', 'tests/fixtures/kit/**/*.tsx'],
