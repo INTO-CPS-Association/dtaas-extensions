@@ -127,6 +127,7 @@ npm deprecate @into-cps-association/dtaas-sdk "Renamed to @into-cps-association/
 
 - [Writing an extension](docs/extension-authoring.md)
 - [Integrating the contract into a host](docs/host-integration.md)
+- [Integrating the contract, DTaaS and the kits, step by step](docs/integration/README.md)
 - [The `visualisation.json` schema](docs/visualisation-schema.md)
 - [Testing an extension](docs/testing.md)
 - [Developing this package](DEVELOPER.md)
